@@ -1,0 +1,20 @@
+# AI Meta-Tag Generator - Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# Core
+requests
+beautifulsoup4
+pandas
+lxml
+
+# Optional: for the web dashboard
+flask
+flask-cors
+
+# Optional: for Google Sheets export
+# gspread
+# oauth2client
+
+# Dev / testing
+pytest
+pytest-mock
