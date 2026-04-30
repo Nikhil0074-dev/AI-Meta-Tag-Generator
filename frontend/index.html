@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Meta-Tag Generator</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #222535;
+      --border: #2e3247;
+      --text: #e8eaf0;
+      --muted: #8b90a4;
+      --accent: #6c63ff;
+      --accent-h: #5a52e0;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --radius: 10px;
+      --font: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      color: var(--text);
+    }
+
+    header p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 1.5rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .tab {
+      flex: 1;
+      padding: 9px;
+      text-align: center;
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 7px;
+      border: none;
+      background: none;
+      color: var(--muted);
+      transition: all 0.15s;
+      font-family: var(--font);
+    }
+
+    .tab:hover {
+      color: var(--text);
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+
+    label:first-child {
+      margin-top: 0;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .row2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text);
+      background: var(--surface2);
+    }
+
+    .btn:hover {
+      background: var(--border);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-h);
+    }
+
+    .btn.primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn.sm {
+      padding: 6px 14px;
+      font-size: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .result-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .field-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field-value {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .chars {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 500;
+    }
+
+    .chars.ok {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+    }
+
+    .chars.warn {
+      background: rgba(234, 179, 8, 0.15);
+      color: var(--yellow);
+    }
+
+    .chars.over {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+    }
+
+    .score-ring {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 99px;
+    }
+
+    .score-ring.high {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+    }
+
+    .score-ring.mid {
+      background: rgba(234, 179, 8, 0.15);
+      color: var(--yellow);
+    }
+
+    .score-ring.low {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+    }
+
+    .preview {
+      background: #fff;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 10px;
+    }
+
+    .preview-url {
+      font-size: 12px;
+      color: #1a6b3c;
+      margin-bottom: 3px;
+    }
+
+    .preview-title {
+      font-size: 18px;
+      color: #1a0dab;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+
+    .preview-desc {
+      font-size: 13px;
+      color: #545454;
+      line-height: 1.5;
+    }
+
+    .kw-chip {
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 3px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 2px;
+    }
+
+    .suggest-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .suggest-item::before {
+      content: "→";
+      color: var(--yellow);
+      flex-shrink: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .result-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 10px;
+    }
+
+    .result-url {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: monospace;
+      margin-bottom: 8px;
+    }
+
+    .prog-wrap {
+      background: var(--surface2);
+      border-radius: 99px;
+      height: 8px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .prog-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #a78bfa);
+      border-radius: 99px;
+      transition: width 0.4s;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .empty {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .alert {
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 1rem;
+    }
+
+    .alert.err {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .alert.info {
+      background: rgba(108, 99, 255, 0.1);
+      color: #a5b4fc;
+      border: 1px solid rgba(108, 99, 255, 0.25);
+    }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div>
+      <div class="logo">AI<span>Meta</span></div>
+      <p>Automated SEO Metadata Generator</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('single')">Single Page</button>
+      <button class="tab" onclick="switchTab('bulk')">Bulk CSV</button>
+      <button class="tab" onclick="switchTab('url')">From URL</button>
+      <button class="tab" onclick="switchTab('results')">Results <span id="badge"></span></button>
+      <button class="tab" onclick="switchTab('validate')">Validate</button>
+    </div>
+
+    <!-- SINGLE PAGE -->
+    <div class="panel active" id="panel-single">
+      <div class="card">
+        <h3>Single Page Generator</h3>
+        <label>Page URL (reference only)</label>
+        <input id="s-url" placeholder="https://example.com/your-page" />
+        <div class="row2">
+          <div>
+            <label>H1 Heading *</label>
+            <input id="s-h1" placeholder="Learn Python Programming from Scratch" />
+          </div>
+          <div>
+            <label>Target Keyword</label>
+            <input id="s-kw" placeholder="learn python online" />
+          </div>
+        </div>
+        <label>Page Content *</label>
+        <textarea id="s-content" placeholder="Paste your page content or description here..."></textarea>
+        <div class="btn-row">
+          <button class="btn primary" id="s-btn" onclick="generateSingle()"><span class="spinner" id="s-spin"
+              style="display:none"></span> Generate Meta Tags</button>
+          <button class="btn" onclick="loadDemo()">Load Demo</button>
+        </div>
+      </div>
+      <div id="s-error"></div>
+      <div id="s-result"></div>
+    </div>
+
+    <!-- BULK -->
+    <div class="panel" id="panel-bulk">
+      <div class="card">
+        <h3>Bulk CSV Processor</h3>
+        <div class="alert info">CSV format: <strong>url, h1, content, keyword</strong> (keyword column is optional)
+        </div>
+        <label>Paste CSV Data</label>
+        <textarea id="b-csv" style="min-height:160px; font-family:monospace; font-size:12px;"
+          placeholder="url,h1,content,keyword&#10;https://site.com/p1,Learn Python,Python is a versatile language...,python tutorial&#10;https://site.com/p2,HTML Basics,HTML is the structure of webpages...,html guide"></textarea>
+        <div class="btn-row">
+          <button class="btn" onclick="loadBulkDemo()">Load Demo CSV</button>
+          <button class="btn primary" id="b-btn" onclick="startBulk()">Process All Pages</button>
+        </div>
+      </div>
+      <div id="b-progress" style="display:none" class="card">
+        <div style="font-size:14px;margin-bottom:10px" id="b-status">Processing...</div>
+        <div class="prog-wrap">
+          <div class="prog-bar" id="b-bar" style="width:0%"></div>
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px" id="b-detail"></div>
+      </div>
+    </div>
+
+    <!-- FROM URL -->
+    <div class="panel" id="panel-url">
+      <div class="card">
+        <h3>Generate from Live URL</h3>
+        <div class="alert info">The server will fetch and parse the page, then generate optimized meta tags.</div>
+        <label>Page URL *</label>
+        <input id="u-url" placeholder="https://example.com/page-to-analyze" />
+        <label>Target Keyword (optional)</label>
+        <input id="u-kw" placeholder="your target keyword" />
+        <div class="btn-row">
+          <button class="btn primary" id="u-btn" onclick="generateFromUrl()"><span class="spinner" id="u-spin"
+              style="display:none"></span> Fetch & Generate</button>
+        </div>
+      </div>
+      <div id="u-error"></div>
+      <div id="u-result"></div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="panel" id="panel-results">
+      <div id="r-empty" class="empty">No results yet. Generate meta tags to see them here.</div>
+      <div id="r-content" style="display:none">
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-num" id="r-total">0</div>
+            <div class="stat-lbl">Pages Processed</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="r-titles">0</div>
+            <div class="stat-lbl">Optimal Titles</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="r-descs">0</div>
+            <div class="stat-lbl">Optimal Descriptions</div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-bottom:1rem">
+          <button class="btn" onclick="exportCSV()">Export CSV</button>
+          <button class="btn" onclick="exportJSON()">Export JSON</button>
+          <button class="btn sm" onclick="clearAll()" style="color:var(--red)">Clear All</button>
+        </div>
+        <div id="r-list"></div>
+      </div>
+    </div>
+
+    <!-- VALIDATE -->
+    <div class="panel" id="panel-validate">
+      <div class="card">
+        <h3>Validate Existing Meta Tags</h3>
+        <label>Meta Title</label>
+        <input id="v-title" placeholder="Your existing meta title" />
+        <label>Meta Description</label>
+        <textarea id="v-desc" style="min-height:80px" placeholder="Your existing meta description"></textarea>
+        <label>Target Keyword (optional)</label>
+        <input id="v-kw" placeholder="target keyword" />
+        <div class="btn-row">
+          <button class="btn primary" onclick="validateMeta()">Validate</button>
+        </div>
+      </div>
+      <div id="v-result"></div>
+    </div>
+  </div>
+
+  <div class="copy-toast" id="toast">Copied!</div>
+
+  <script>
+    const allResults = [];
+    const API = ''; // empty = same origin (Flask server)
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', ['single', 'bulk', 'url', 'results', 'validate'][i] === name));
+      document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', ['single', 'bulk', 'url', 'results', 'validate'][i] === name));
+      if (name === 'results') renderResults();
+    }
+
+    function charCls(len, min, max) { return len < min ? 'warn' : len > max ? 'over' : 'ok'; }
+    function charTxt(len, min, max) {
+      const c = charCls(len, min, max);
+      return `<span class="chars ${c}">${len} chars ${c === 'ok' ? '✓' : c === 'warn' ? '↑ short' : '↓ long'}</span>`;
+    }
+    function scoreCls(s) { return s >= 80 ? 'high' : s >= 55 ? 'mid' : 'low'; }
+
+    function resultHTML(r) {
+      const tl = r.title.length, dl = r.description.length;
+      const score = r.validation?.score ?? '';
+      const kws = (r.keywords || []).map(k => `<span class="kw-chip">${k}</span>`).join('');
+      const sugg = (r.suggestions || []).map(s => `<div class="suggest-item">${s}</div>`).join('');
+      return `<div class="result-box">
+    <div class="result-url">${r.url || ''}</div>
+    <div class="field-label">Meta Title ${charTxt(tl, 40, 60)} ${score !== '' ? `<span class="score-ring ${scoreCls(score)}">Score: ${score}/100</span>` : ''}</div>
+    <div class="field-value" style="font-weight:600">${r.title}</div>
+    <div class="field-label">Meta Description ${charTxt(dl, 120, 160)}</div>
+    <div class="field-value">${r.description}</div>
+    ${kws ? `<div class="field-label">Suggested Keywords</div><div style="margin-bottom:12px">${kws}</div>` : ''}
+    <hr>
+    <div class="field-label" style="margin-bottom:8px">Google Preview</div>
+    <div class="preview">
+      <div class="preview-url">${r.url || 'https://example.com/page'}</div>
+      <div class="preview-title">${r.title}</div>
+      <div class="preview-desc">${r.description}</div>
+    </div>
+    ${sugg ? `<hr><div class="field-label" style="margin-bottom:8px">Suggestions</div>${sugg}` : ''}
+    <div class="btn-row">
+      <button class="btn sm" onclick="copy('${esc(r.title)}')">Copy Title</button>
+      <button class="btn sm" onclick="copy('${esc(r.description)}')">Copy Description</button>
+    </div>
+  </div>`;
+    }
+
+    function esc(s) { return (s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+    function copy(text) {
+      navigator.clipboard.writeText(text);
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function showError(id, msg) {
+      document.getElementById(id).innerHTML = `<div class="alert err">${msg}</div>`;
+    }
+
+    function setLoading(btnId, spinId, loading) {
+      document.getElementById(btnId).disabled = loading;
+      document.getElementById(spinId).style.display = loading ? 'inline-block' : 'none';
+    }
+
+    async function callAPI(endpoint, body) {
+      const res = await fetch(API + endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'API error');
+      return data;
+    }
+
+    async function generateSingle() {
+      const h1 = document.getElementById('s-h1').value.trim();
+      const content = document.getElementById('s-content').value.trim();
+      if (!h1 && !content) { showError('s-error', 'Please provide H1 and content.'); return; }
+      setLoading('s-btn', 's-spin', true);
+      document.getElementById('s-error').innerHTML = '';
+      document.getElementById('s-result').innerHTML = '';
+      try {
+        const r = await callAPI('/api/generate', {
+          h1, content,
+          url: document.getElementById('s-url').value.trim(),
+          keyword: document.getElementById('s-kw').value.trim()
+        });
+        allResults.unshift(r);
+        updateBadge();
+        document.getElementById('s-result').innerHTML = resultHTML(r);
+      } catch (e) { showError('s-error', e.message); }
+      setLoading('s-btn', 's-spin', false);
+    }
+
+    async function generateFromUrl() {
+      const url = document.getElementById('u-url').value.trim();
+      if (!url) { showError('u-error', 'Please enter a URL.'); return; }
+      setLoading('u-btn', 'u-spin', true);
+      document.getElementById('u-error').innerHTML = '';
+      document.getElementById('u-result').innerHTML = '';
+      try {
+        const r = await callAPI('/api/generate/url', { url, keyword: document.getElementById('u-kw').value.trim() });
+        allResults.unshift(r);
+        updateBadge();
+        let existing = '';
+        if (r.existing_meta?.title) existing = `<div class="alert info" style="margin-top:10px"><strong>Existing title:</strong> ${r.existing_meta.title}<br><strong>Existing desc:</strong> ${r.existing_meta.description || '(none)'}</div>`;
+        document.getElementById('u-result').innerHTML = existing + resultHTML(r);
+      } catch (e) { showError('u-error', e.message); }
+      setLoading('u-btn', 'u-spin', false);
+    }
+
+    function parseCSV(text) {
+      const lines = text.trim().split('\n').filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+      return lines.slice(1).map(line => {
+        const cols = line.split(',');
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = (cols[i] || '').trim());
+        return obj;
+      });
+    }
+
+    async function startBulk() {
+      const csv = document.getElementById('b-csv').value.trim();
+      const pages = parseCSV(csv);
+      if (!pages.length) { alert('No valid rows found. Check your CSV format.'); return; }
+      document.getElementById('b-btn').disabled = true;
+      document.getElementById('b-progress').style.display = '';
+
+      try {
+        document.getElementById('b-status').textContent = `Processing ${pages.length} pages...`;
+        document.getElementById('b-bar').style.width = '20%';
+        document.getElementById('b-detail').textContent = 'Sending to API...';
+
+        const data = await callAPI('/api/bulk', { pages });
+        data.results.forEach(r => allResults.unshift(r));
+        updateBadge();
+
+        document.getElementById('b-bar').style.width = '100%';
+        const ok = data.results.filter(r => r.status === 'success').length;
+        document.getElementById('b-status').textContent = `✅ Done! ${ok}/${data.total} pages processed.`;
+        document.getElementById('b-detail').textContent = 'Switch to Results tab to review and export.';
+      } catch (e) {
+        document.getElementById('b-status').textContent = '❌ Error: ' + e.message;
+      }
+      document.getElementById('b-btn').disabled = false;
+    }
+
+    async function validateMeta() {
+      const title = document.getElementById('v-title').value.trim();
+      const desc = document.getElementById('v-desc').value.trim();
+      if (!title && !desc) { alert('Please enter a title or description.'); return; }
+
+      try {
+        const r = await callAPI('/api/validate', { title, description: desc, keyword: document.getElementById('v-kw').value.trim() });
+        const v = r.validation;
+        const score = v.score ?? 0;
+        const sugg = (r.suggestions || []).map(s => `<div class="suggest-item">${s}</div>`).join('');
+        document.getElementById('v-result').innerHTML = `<div class="result-box">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <span class="score-ring ${scoreCls(score)}">SEO Score: ${score}/100</span>
+        <span style="font-size:13px;color:var(--muted)">${v.passed}/${v.total_checks} checks passed</span>
+      </div>
+      <div class="field-label">Title ${charTxt(title.length, 40, 60)}</div>
+      <div class="field-value" style="font-weight:600">${title || '—'}</div>
+      <div class="field-label">Description ${charTxt(desc.length, 120, 160)}</div>
+      <div class="field-value">${desc || '—'}</div>
+      ${sugg ? `<hr><div class="field-label" style="margin-bottom:8px">Improvement Suggestions</div>${sugg}` : '<div style="color:var(--green);font-size:13px;margin-top:8px">✅ All checks passed! Great work.</div>'}
+    </div>`;
+      } catch (e) {
+        document.getElementById('v-result').innerHTML = `<div class="alert err">${e.message}</div>`;
+      }
+    }
+
+    function renderResults() {
+      const empty = document.getElementById('r-empty');
+      const content = document.getElementById('r-content');
+      if (!allResults.length) { empty.style.display = ''; content.style.display = 'none'; return; }
+      empty.style.display = 'none'; content.style.display = '';
+      document.getElementById('r-total').textContent = allResults.length;
+      document.getElementById('r-titles').textContent = allResults.filter(r => r.title && r.title.length >= 40 && r.title.length <= 60).length;
+      document.getElementById('r-descs').textContent = allResults.filter(r => r.description && r.description.length >= 120 && r.description.length <= 160).length;
+      document.getElementById('r-list').innerHTML = allResults.map(r => `<div class="result-item">${resultHTML(r)}</div>`).join('');
+    }
+
+    function updateBadge() {
+      document.getElementById('badge').textContent = allResults.length ? `(${allResults.length})` : '';
+    }
+
+    function clearAll() {
+      if (!confirm('Clear all results?')) return;
+      allResults.length = 0;
+      updateBadge();
+      renderResults();
+    }
+
+    function exportCSV() {
+      const header = 'url,h1,meta_title,meta_description,keywords,title_chars,desc_chars,seo_score';
+      const rows = allResults.map(r => [
+        r.url || '', r.h1 || '', r.title || '', r.description || '',
+        (r.keywords || []).join(';'), r.title?.length || 0, r.description?.length || 0,
+        r.validation?.score || ''
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      download('meta_tags.csv', [header, ...rows].join('\n'), 'text/csv');
+    }
+
+    function exportJSON() {
+      download('meta_tags.json', JSON.stringify(allResults, null, 2), 'application/json');
+    }
+
+    function download(name, text, mime) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+      a.download = name; a.click();
+    }
+
+    function loadDemo() {
+      document.getElementById('s-url').value = 'https://example.com/learn-python';
+      document.getElementById('s-h1').value = 'Learn Python Programming from Scratch';
+      document.getElementById('s-kw').value = 'learn python programming';
+      document.getElementById('s-content').value = 'Python is one of the most popular and beginner-friendly programming languages in the world. It is used in web development, data science, artificial intelligence, machine learning, automation, and scripting. This complete guide covers variables, data types, loops, functions, file handling, and object-oriented programming with practical examples.';
+    }
+
+    function loadBulkDemo() {
+      document.getElementById('b-csv').value = `url,h1,content,keyword\nhttps://site.com/python,Learn Python,Python is a versatile beginner-friendly language used for web development data science and automation,learn python\nhttps://site.com/javascript,JavaScript Guide,JavaScript is the programming language of the web enabling interactive websites and single page apps,javascript tutorial\nhttps://site.com/html,HTML Tutorial,HTML is the backbone of every webpage using tags to define structure and content for browsers,html basics\nhttps://site.com/css,CSS Design Guide,CSS controls visual presentation of websites including colors fonts flexbox grid and responsive design,css styling\nhttps://site.com/react,React Framework,React is a JavaScript library for building fast interactive user interfaces using reusable components and hooks,react tutorial`;
+    }
+  </script>
+</body>
+
+</html>
