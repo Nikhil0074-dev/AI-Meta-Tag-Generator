@@ -1,0 +1,27 @@
+{
+  "_comment": "AI Meta-Tag Generator Configuration File",
+
+  "ai_provider": "gemini",
+  "_ai_provider_options": ["claude", "openai", "gemini"],
+
+  "api_key": "YOUR_API_KEY_HERE",
+  "_api_key_note": "Or set via environment variable: ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY",
+
+  "title_min_length": 40,
+  "title_max_length": 60,
+  "description_min_length": 120,
+  "description_max_length": 160,
+
+  "seo_style": "standard",
+  "_seo_style_options": ["standard", "aggressive", "brand", "conversational", "ecommerce"],
+
+  "brand_name": "",
+  "_brand_name_note": "Used when seo_style is 'brand'. E.g. 'Acme Corp'",
+
+  "bulk_delay_ms": 800,
+  "_bulk_delay_note": "Delay between API calls in bulk mode to avoid rate limiting",
+
+  "output_file": "data/output_meta.csv",
+  "log_level": "INFO",
+  "_log_level_options": ["DEBUG", "INFO", "WARNING", "ERROR"]
+}
